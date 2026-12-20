@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".github/dependabot.yml" />
+    <File Path=".github/workflows/dotnet-desktop.yml" />
+    <File Path=".github/workflows/dotnet-nuget.yml" />
+    <File Path="global.json" />
+    <File Path="MayanCalendar.sln.licenseheader" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="MayanCalendar/MayanCalendar.csproj" />
+  <Project Path="VPKSoft.MayanCalendar.Tests/VPKSoft.MayanCalendar.Tests.csproj" />
+  <Project Path="VPKSoft.MayanCalendar/VPKSoft.MayanCalendar.csproj" />
+</Solution>

@@ -24,181 +24,170 @@ SOFTWARE.
 */
 #endregion
 
-using System;
-using System.Drawing;
-using System.Windows.Forms;
+using System.Globalization;
 using VPKSoft.MayanCalendar;
-using VPKSoft.MayanCalendar.Enumerations;
-using VPKSoft.MayanCalendar.Helpers;
 
 namespace MayanCalendar;
 
 public partial class FormMain : Form
 {
-    MayanDate current = MayanDate.FromDateTime(DateTime.Now);
-    double JDNCorrectionCurrent = (double)MayanCorrection.GMT;
+    private MayanDate current = MayanDate.Today();
 
     public FormMain()
     {
         InitializeComponent();
-        tbDayMonthYear.Text = current.Day + "." + current.Month + "." + current.Year;
 
-        // list the JDN (Julian Day Number) corrections
-        MayanCorrectionContainer mchDefault = new MayanCorrectionContainer { Correction = MayanCorrection.GMT, CorrectionName = MayanCorrection.GMT.GetAttributeDescription() };
-        foreach (MayanCorrectionContainer mch in MayanDate.JDNCorrectionList)
+        // List the correlations (the Julian Day Number of the Maya creation date 0.0.0.0.0).
+        foreach (var correlation in Correlations.All)
         {
-            cmbJDNCorrection.Items.Add(mch);
-            if (mch.Correction == MayanCorrection.GMT)
-            {
-                mchDefault = mch;
-            }
+            cmbJDNCorrection.Items.Add(correlation);
         }
 
-        cmbJDNCorrection.SelectedItem = mchDefault;
+        cmbJDNCorrection.SelectedItem = Correlations.Find(Correlations.Gmt);
 
-        // set the date part name texts
-        lbAlautunNumberName.Text = MayanDate.AlautunName;
-        lbKinchiltunNumberName.Text = MayanDate.KinchiltunName;
-        lbKalabtunNumberName.Text = MayanDate.KalabtunName;
-        lbPiktunNumberName.Text = MayanDate.PiktunName;
-        lbBaktunNumberName.Text = MayanDate.BaktunName;
-        lbKatunNumberName.Text = MayanDate.KatunName;
-        lbTunNumberName.Text = MayanDate.TunName;
-        lbWinalNumberName.Text = MayanDate.WinalName;
-        lbKinNumberName.Text = MayanDate.KinName;
+        // Set the date part name texts.
+        lbAlautunNumberName.Text = Names.LongCountPeriodNames[LongCountPeriod.Alautun];
+        lbKinchiltunNumberName.Text = Names.LongCountPeriodNames[LongCountPeriod.Kinchiltun];
+        lbKalabtunNumberName.Text = Names.LongCountPeriodNames[LongCountPeriod.Kalabtun];
+        lbPiktunNumberName.Text = Names.LongCountPeriodNames[LongCountPeriod.Piktun];
+        lbBaktunNumberName.Text = Names.LongCountPeriodNames[LongCountPeriod.Baktun];
+        lbKatunNumberName.Text = Names.LongCountPeriodNames[LongCountPeriod.Katun];
+        lbTunNumberName.Text = Names.LongCountPeriodNames[LongCountPeriod.Tun];
+        lbWinalNumberName.Text = Names.LongCountPeriodNames[LongCountPeriod.Winal];
+        lbKinNumberName.Text = Names.LongCountPeriodNames[LongCountPeriod.Kin];
 
-        // Set the Haab' and Tzolk'in names
-        lbTzolkinName.Text = MayanDate.TzolkinName + " day";
-        lbHaabName.Text = MayanDate.HaabName + " month";
-    }
+        // Set the Haab' and Tzolk'in names.
+        lbTzolkinName.Text = Names.TzolkinName + " day";
+        lbHaabName.Text = Names.HaabName + " month";
 
-    // try to set the date by user given date string (Gregorian calendar)
-    private void tbDayMonthYear_TextChanged(object sender, EventArgs e)
-    {
-        try
-        {
-            int year, month, day;
-            string dmy = tbDayMonthYear.Text;
-            year = int.Parse(dmy.Split('.')[2]);
-            month = int.Parse(dmy.Split('.')[1]);
-            day = int.Parse(dmy.Split('.')[0]);
-            current = MayanDate.FromYearMonthDay(year, month, day, JDNCorrectionCurrent);
-            tbDayMonthYear.BackColor = SystemColors.Window;
-        }
-        catch
-        {
-            tbDayMonthYear.BackColor = Color.Red;
-        }
+        ShowDate();
         ShowMayanDate(false);
     }
 
-    // Show mayan date and it's details
+    // Try to set the date from the user given date string (Gregorian calendar, day.month.year).
+    private void tbDayMonthYear_TextChanged(object? sender, EventArgs e)
+    {
+        try
+        {
+            var parts = tbDayMonthYear.Text.Split('.');
+            var date = new CalendarDate(
+                int.Parse(parts[2], CultureInfo.InvariantCulture),
+                int.Parse(parts[1], CultureInfo.InvariantCulture),
+                int.Parse(parts[0], CultureInfo.InvariantCulture));
+            current = MayanDate.FromCalendarDate(date, current.Correlation);
+            tbDayMonthYear.BackColor = SystemColors.Window;
+        }
+        catch (Exception ex) when (ex is MayanDateException or FormatException or OverflowException or IndexOutOfRangeException)
+        {
+            tbDayMonthYear.BackColor = Color.Red;
+        }
+
+        ShowMayanDate(false);
+    }
+
+    // Show the Maya date and its details.
     private void ShowMayanDate(bool detailOnly)
     {
         if (!detailOnly)
         {
             tbMayanDate.TextChanged -= tbMayanDate_TextChanged;
-        }
-
-        try
-        {
-            if (!detailOnly)
-            {
-                tbMayanDate.Text = current.ToString();
-            }
-            lbAlautunNumber.Text = current.Alautun.ToString();
-            lbKinchiltunNumber.Text = current.Kinchiltun.ToString();
-            lbKalabtunNumber.Text = current.Kalabtun.ToString();
-            lbPiktunNumber.Text = current.Piktun.ToString();
-            lbBaktunNumber.Text = current.Baktun.ToString();
-            lbKatunNumber.Text = current.Katun.ToString();
-            lbTunNumber.Text = current.Tun.ToString();
-            lbWinalNumber.Text = current.Winal.ToString();
-            lbKinNumber.Text = current.Kin.ToString();
-            lbTzolkinHaabLord.Text = current.TzolkinDayNumber + " " + current.TzolkinDayName + ", " + current.HaabDay + " " + current.HaabMonth + ", " + current.LordOfTheNight;
-            lbTzolkin.Text = current.TzolkinDayNumber + " " + current.TzolkinDayName;
-            lbHaab.Text = current.HaabDay + " " + current.HaabMonth;
-            lbLordOfTheNight.Text = current.LordOfTheNight;
-        }
-        catch
-        {
-
-        }
-
-        if (!detailOnly)
-        {
+            tbMayanDate.Text = current.ToString();
             tbMayanDate.TextChanged += tbMayanDate_TextChanged;
         }
+
+        var longCount = current.LongCount;
+        lbAlautunNumber.Text = longCount.Alautun.ToString(CultureInfo.InvariantCulture);
+        lbKinchiltunNumber.Text = longCount.Kinchiltun.ToString(CultureInfo.InvariantCulture);
+        lbKalabtunNumber.Text = longCount.Kalabtun.ToString(CultureInfo.InvariantCulture);
+        lbPiktunNumber.Text = longCount.Piktun.ToString(CultureInfo.InvariantCulture);
+        lbBaktunNumber.Text = longCount.Baktun.ToString(CultureInfo.InvariantCulture);
+        lbKatunNumber.Text = longCount.Katun.ToString(CultureInfo.InvariantCulture);
+        lbTunNumber.Text = longCount.Tun.ToString(CultureInfo.InvariantCulture);
+        lbWinalNumber.Text = longCount.Winal.ToString(CultureInfo.InvariantCulture);
+        lbKinNumber.Text = longCount.Kin.ToString(CultureInfo.InvariantCulture);
+
+        var lordOfTheNight = "G" + current.LordOfTheNight.ToString(CultureInfo.InvariantCulture);
+        lbTzolkinHaabLord.Text = $"{current.CalendarRound}, {lordOfTheNight}";
+        lbTzolkin.Text = current.Tzolkin.ToString();
+        lbHaab.Text = current.Haab.ToString();
+        lbLordOfTheNight.Text = lordOfTheNight;
     }
 
-    // Show a Gregorian calendar date of the selected date
+    // Show the Gregorian calendar date of the selected date.
     private void ShowDate()
     {
+        var gregorian = current.Gregorian;
         tbDayMonthYear.TextChanged -= tbDayMonthYear_TextChanged;
-        tbDayMonthYear.Text = current.Day + "." + current.Month + "." + current.Year;
+        tbDayMonthYear.Text = string.Create(CultureInfo.InvariantCulture, $"{gregorian.Day}.{gregorian.Month}.{gregorian.Year}");
+        tbDayMonthYear.BackColor = SystemColors.Window;
         tbDayMonthYear.TextChanged += tbDayMonthYear_TextChanged;
     }
 
-    // Try to set the by user given date string (Mayan calendar)
-    private void tbMayanDate_TextChanged(object sender, EventArgs e)
+    // Try to set the date from the user given Long Count string.
+    private void tbMayanDate_TextChanged(object? sender, EventArgs e)
     {
-        try
+        if (LongCount.TryParse(tbMayanDate.Text, out var longCount))
         {
-            current = new MayanDate(tbMayanDate.Text);
+            current = MayanDate.FromLongCount(longCount, current.Correlation);
             ShowDate();
             ShowMayanDate(true);
             tbMayanDate.BackColor = SystemColors.Window;
         }
-        catch
+        else
         {
             tbMayanDate.BackColor = Color.Red;
         }
     }
 
-    // Set the JDN correction number to a value selected from the combo box
-    private void cmbJDNCorrection_SelectedValueChanged(object sender, EventArgs e)
+    // Set the correlation number to the value selected from the combo box.
+    private void cmbJDNCorrection_SelectedValueChanged(object? sender, EventArgs e)
     {
-        tbJDNCorrectionNumber.Text = ((uint)((MayanCorrectionContainer)cmbJDNCorrection.SelectedItem).Correction).ToString();
+        if (cmbJDNCorrection.SelectedItem is Correlation correlation)
+        {
+            tbJDNCorrectionNumber.Text = correlation.Jdn.ToString(CultureInfo.InvariantCulture);
+        }
     }
 
-    // Try to set the JDN correction number from a string value given by the user
-    private void tbJDNCorrectionNumber_TextChanged(object sender, EventArgs e)
+    // Try to set the correlation number from a string value given by the user.
+    private void tbJDNCorrectionNumber_TextChanged(object? sender, EventArgs e)
     {
-        try
+        if (long.TryParse(tbJDNCorrectionNumber.Text, NumberStyles.None, CultureInfo.InvariantCulture, out var correlation))
         {
-            JDNCorrectionCurrent = (double)uint.Parse(tbJDNCorrectionNumber.Text);
-            current.SetJDNCorrection(JDNCorrectionCurrent);
-            tbDayMonthYear.TextChanged -= tbDayMonthYear_TextChanged;
-            tbDayMonthYear.Text = current.Day + "." + current.Month + "." + current.Year;
-            tbDayMonthYear.TextChanged += tbDayMonthYear_TextChanged;
+            current = current.WithCorrelation(correlation);
+            ShowDate();
             tbJDNCorrectionNumber.BackColor = SystemColors.Window;
         }
-        catch
+        else
         {
             tbJDNCorrectionNumber.BackColor = Color.Red;
         }
     }
 
-    // Increase the selected date by one
-    private void btIncMayanDate_Click(object sender, EventArgs e)
+    // Increase the selected date by one day.
+    private void btIncMayanDate_Click(object? sender, EventArgs e) => MoveDays(1);
+
+    // Decrease the selected date by one day.
+    private void btDecMayanDate_Click(object? sender, EventArgs e) => MoveDays(-1);
+
+    // Select the current system date.
+    private void btCurrentDate_Click(object? sender, EventArgs e)
     {
-        current = current.AddDays(1);
+        current = MayanDate.Today(current.Correlation);
         ShowMayanDate(false);
         ShowDate();
     }
 
-    // Decrease the selected date by one
-    private void btDecMayanDate_Click(object sender, EventArgs e)
+    private void MoveDays(int days)
     {
-        current = current.AddDays(-1);
-        ShowMayanDate(false);
-        ShowDate();
-    }
+        try
+        {
+            current = current.AddDays(days);
+        }
+        catch (MayanDateException)
+        {
+            return; // Before 0.0.0.0.0 or after the largest supported date.
+        }
 
-    // Select the current system date
-    private void btCurrentDate_Click(object sender, EventArgs e)
-    {
-        current = MayanDate.FromDateTime(DateTime.Now, JDNCorrectionCurrent);
         ShowMayanDate(false);
         ShowDate();
     }
