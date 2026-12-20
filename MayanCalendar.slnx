@@ -1,6 +1,5 @@
 <Solution>
   <Folder Name="/Solution Items/">
-    <File Path=".github/dependabot.yml" />
     <File Path=".github/workflows/dotnet-desktop.yml" />
     <File Path=".github/workflows/dotnet-nuget.yml" />
     <File Path="global.json" />
