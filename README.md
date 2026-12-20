@@ -95,6 +95,17 @@ dotnet test --solution MayanCalendar.slnx
 The tests use [xUnit v3](https://xunit.net) on Microsoft.Testing.Platform (see `global.json`). `MayanCalendar` is a
 small Windows Forms sample application.
 
+## Publish
+
+`.github/workflows/dotnet-nuget.yml` publishes the package to nuget.org with
+[Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) when a `v*` tag is pushed:
+
+1. On nuget.org, add a Trusted Publishing policy for the repository owner `VPKSoft`, the repository `MayanCalendar`,
+   the workflow file `dotnet-nuget.yml` and the environment `NuGet`.
+2. In the repository's _Settings_ > _Environments_ > `NuGet`, add the secret `NUGET_USER` with the nuget.org username
+   (the profile name, not the email address).
+3. For each release, update `Version` in `VPKSoft.MayanCalendar.csproj` and push a tag such as `v2.0.0`.
+
 ## A screenshot of the sample application
 ![image](https://user-images.githubusercontent.com/40712699/170875275-a1914131-8ae4-4db3-9b25-cdde7027f72e.png)
 

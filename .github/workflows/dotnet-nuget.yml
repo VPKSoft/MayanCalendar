@@ -5,20 +5,21 @@ on:
     tags:
     - 'v*'
 
+permissions:
+  contents: read
+
 jobs:
 
   build:
     environment: NuGet
     runs-on: windows-latest
 
+    permissions:
+      contents: read
+      id-token: write # nuget.org Trusted Publishing exchanges the GitHub OIDC token for a temporary API key.
+
     env:
       Solution_Path: MayanCalendar.slnx
-
-      NUGET_APIKEY: ${{ secrets.NUGET_APIKEY }}
-      NUGETAPI: ${{ secrets.NUGETAPI }}
-      GH_PACKAGES_APIKEY: ${{ secrets.GH_PACKAGES_APIKEY }}
-      PACKAGESAPI: ${{ secrets.PACKAGESAPI }}
-      NUGETCONFIG: ${{ secrets.NUGETCONFIG }}
 
     steps:
     - name: Checkout
@@ -41,18 +42,23 @@ jobs:
     - name: Pack
       run: dotnet pack VPKSoft.MayanCalendar/VPKSoft.MayanCalendar.csproj --configuration Release --no-build --output artifacts
 
-    - name: Decode nuget.config
-      run: |
-        $nuget_config_bytes = [System.Convert]::FromBase64String("$env:NUGETCONFIG")
-        $nugetConfigFile = Join-Path -Path (Get-Location) -ChildPath "nuget.config"
-        [IO.File]::WriteAllBytes("$nugetConfigFile", $nuget_config_bytes)
+    # Get a temporary nuget.org API key (valid for one hour) with Trusted Publishing.
+    # NUGET_USER is the nuget.org username (profile name, not the email address).
+    - name: NuGet login
+      uses: NuGet/login@v1
+      id: login
+      with:
+        user: ${{ secrets.NUGET_USER }}
 
+    # Pushes the .nupkg files; nuget.org takes the matching .snupkg symbol packages along with them.
     - name: NuGet push
+      env:
+        NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
       run: |
         $files = Get-ChildItem artifacts -Filter *MayanCalendar*.nupkg
         foreach ($file in $files)
         {
             Write-Output "Pushing NuGet: $($file.FullName) ..."
-            dotnet nuget push $file.FullName --api-key "$env:NUGET_APIKEY" --source "$env:NUGETAPI" --skip-duplicate
-            dotnet nuget push $file.FullName --api-key "$env:GH_PACKAGES_APIKEY" --source "$env:PACKAGESAPI" --skip-duplicate
+            dotnet nuget push $file.FullName --api-key "$env:NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
