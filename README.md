@@ -108,8 +108,3 @@ small Windows Forms sample application.
 
 ## A screenshot of the sample application
 ![image](https://user-images.githubusercontent.com/40712699/170875275-a1914131-8ae4-4db3-9b25-cdde7027f72e.png)
-
-### Thanks to:
-* [JetBrains](http://www.jetbrains.com) for their open source license(s).
-
-![image](https://user-images.githubusercontent.com/40712699/170834690-1a5816b1-9611-47d2-8a5a-6f4505d43b2f.png)
