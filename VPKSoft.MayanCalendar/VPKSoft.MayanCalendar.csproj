@@ -1,48 +1,40 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<TargetFramework>netstandard2.1</TargetFramework>
+		<TargetFramework>net10.0</TargetFramework>
+		<LangVersion>latest</LangVersion>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<IsAotCompatible>true</IsAotCompatible>
+		<RootNamespace>VPKSoft.MayanCalendar</RootNamespace>
+	</PropertyGroup>
+	<PropertyGroup>
 		<AssemblyTitle>VPKSoft.MayanCalendar</AssemblyTitle>
 		<Company>VPKSoft</Company>
 		<Product>VPKSoft.MayanCalendar</Product>
-		<Description>A library for Mayan/Gregorian calendar conversions</Description>
-		<Copyright>Copyright © VPKSoft 2022</Copyright>
-		<Version>1.0.1.0</Version>
-		<DocumentationFile>bin\$(Configuration)\VPKSoft.MayanCalendar.xml</DocumentationFile>
-		<OutputPath>bin\$(Configuration)\</OutputPath>
+		<Description>Conversions between the Maya calendar (Long Count, Tzolk'in, Haab', Lords of the Night) and the proleptic Gregorian and Julian calendars</Description>
+		<Copyright>Copyright © VPKSoft 2026</Copyright>
+		<Version>2.0.0</Version>
 		<Authors>VPKSoft</Authors>
-		<PackageIconUrl>https://www.vpksoft.net/site/VPKSoft.ico</PackageIconUrl>
-		<PackageReleaseNotes></PackageReleaseNotes>
-		<PackageTags>Mayan Calendar VPKSoft date conversion</PackageTags>
-		<PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
-	</PropertyGroup>
-	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-		<DebugType>full</DebugType>
-	</PropertyGroup>
-	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-		<DebugType>pdbonly</DebugType>
-	</PropertyGroup>
-	<PropertyGroup>
-		<ApplicationIcon>icon.ico</ApplicationIcon>
-		<LangVersion>latest</LangVersion>
+		<PackageId>VPKSoft.MayanCalendar</PackageId>
+		<PackageReleaseNotes>2.0.0: Rewritten for .NET 10 with the API of the mayan-calendar npm package. Breaking changes: see README.md.</PackageReleaseNotes>
+		<PackageTags>Mayan Maya Calendar LongCount Tzolkin Haab VPKSoft date conversion</PackageTags>
 		<PackageIcon>maya_imix.png</PackageIcon>
-		<PackageProjectUrl>https://www.vpksoft.net/2016/04/10/vpksoft-mayancalendar/</PackageProjectUrl>
+		<PackageProjectUrl>https://github.com/VPKSoft/MayanCalendar</PackageProjectUrl>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<RepositoryUrl>https://github.com/VPKSoft/MayanCalendar</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
-		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+		<PublishRepositoryUrl>true</PublishRepositoryUrl>
+		<IncludeSymbols>true</IncludeSymbols>
+		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
 	</PropertyGroup>
 	<ItemGroup>
-		<Content Include="icon.ico" />
+		<None Include="..\maya_imix.png" Pack="true" PackagePath="\" />
+		<None Include="..\README.md" Pack="true" PackagePath="\" />
 	</ItemGroup>
 	<ItemGroup>
-	  <None Include="..\maya_imix.png">
-	    <Pack>True</Pack>
-	    <PackagePath>\</PackagePath>
-	  </None>
-	  <None Include="..\README.md">
-	    <Pack>True</Pack>
-	    <PackagePath>\</PackagePath>
-	  </None>
+		<InternalsVisibleTo Include="VPKSoft.MayanCalendar.Tests" />
 	</ItemGroup>
-		</Project>
+</Project>
